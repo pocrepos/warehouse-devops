@@ -1,0 +1,26 @@
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+
+- task: UseDotNet@2
+  inputs:
+    packageType: sdk
+    version: 8.0.x
+
+- script: |
+    dotnet build
+    dotnet test
+  displayName: Build and Test
+
+- script: |
+    docker build -t yourdockerhub/warehouse-api:$(Build.BuildId) .
+  displayName: Build Docker Image
+
+- script: |
+    docker login -u $(dockerUser) -p $(dockerPassword)
+    docker push yourdockerhub/warehouse-api:$(Build.BuildId)
+  displayName: Push Image
